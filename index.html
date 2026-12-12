@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='8' width='3' height='7' rx='1' fill='%232a78d6'/%3E%3Crect x='6.5' y='4' width='3' height='11' rx='1' fill='%23eb6834'/%3E%3Crect x='12' y='1' width='3' height='14' rx='1' fill='%231baf7a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="studio.css?v=f085a8e0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Chart Studio</div>
+  <input id="projName" class="proj-name" aria-label="Project name" spellcheck="false">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="data" aria-selected="false">Data</button>
+    <button role="tab" data-view="preview" aria-selected="true">Preview</button>
+  </nav>
+  <div class="spacer"></div>
+  <button id="btnTemplate" class="btn ghost" title="Change template"><span class="muted">Template</span> <b id="tplName"></b></button>
+  <div class="btn-group">
+    <button id="btnUndo" class="btn icon" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 16 16"><path d="M6 3 2 7l4 4M2.5 7H10a4 4 0 0 1 0 8H8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="btnRedo" class="btn icon" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 16 16"><path d="m10 3 4 4-4 4m3.5-4H6a4 4 0 0 0 0 8h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="menu">
+    <button id="btnExport" class="btn primary" aria-haspopup="true" aria-expanded="false">Export</button>
+    <div class="menu-pop" id="exportMenu" hidden>
+      <button data-export="png">PNG image <small>2× resolution</small></button>
+      <button data-export="svg">SVG <small>editable in Inkscape / Illustrator</small></button>
+      <button data-export="html">Interactive HTML <small>embed with an iframe</small></button>
+      <hr>
+      <button data-export="json">Project file (.json)</button>
+    </div>
+  </div>
+  <button id="btnProjects" class="btn" title="Your charts">Library</button>
+</header>
+
+<main>
+  <section id="view-preview" class="view">
+    <aside class="panel settings" id="settingsPanel" aria-label="Settings"></aside>
+    <div class="stage-wrap">
+      <div class="from-canvas" id="fromCanvas" hidden></div>
+      <div class="shape-strip" id="shapeStrip" hidden></div>
+      <div class="stage-bar">
+        <div class="seg" id="sizeSeg" role="radiogroup" aria-label="Preview size"></div>
+        <div class="spacer"></div>
+        <span class="lic" id="licBadge" hidden></span>
+        <span class="size-readout" id="sizeReadout"></span>
+        <button class="btn small" id="btnZoomFit" hidden title="Back to the whole chart"></button>
+        <div class="menu">
+          <button class="btn small" id="btnZoom" aria-haspopup="true" title="Zoom in to work on details">Zoom ▾</button>
+          <div class="menu-pop" id="zoomMenu" hidden>
+            <button data-zoom="view">Zoom in on an area <small>drag a box over the chart; the chart itself doesn't change</small></button>
+            <button data-zoom="in">Zoom in <small>Ctrl + mouse wheel works too</small></button>
+            <button data-zoom="out">Zoom out</button>
+            <button data-zoom="fit">Back to the whole chart</button>
+            <hr>
+            <button data-zoom="axes">Set the axes to an area <small>drag a box; each number axis then runs over just that part</small></button>
+            <button data-zoom="axesAuto">Axes back to automatic <small>clears every axis's from and to</small></button>
+          </div>
+        </div>
+        <button class="btn small free-btn" id="btnFree" aria-pressed="false" title="Free layout: move and edit every part of the chart (click and drag, arrows, Delete; double-click for colour and words)">Free layout</button>
+        <button class="btn small" id="btnUnhide" hidden title="Put back the parts removed from the chart">Bring back removed</button>
+        <div class="menu" id="gridWrap" hidden>
+          <button class="btn small" id="btnGrid" aria-haspopup="true" title="A grid to line parts up on while you move them">Grid ▾</button>
+          <div class="menu-pop" id="gridMenu" hidden>
+            <button data-grid="0">No grid</button>
+            <button data-grid="10">Fine <small>a line every 10 px</small></button>
+            <button data-grid="20">Medium <small>a line every 20 px</small></button>
+            <button data-grid="40">Wide <small>a line every 40 px</small></button>
+          </div>
+        </div>
+        <button id="btnStory" style="display:none"></button>
+        <div class="menu">
+          <button class="btn small" id="btnNote" aria-haspopup="true" title="Point something out on the chart">+ Note ▾</button>
+          <div class="menu-pop" id="noteMenu" hidden>
+            <button data-note-type="callout">Callout <small>a line to a bar, point or place</small></button>
+            <button data-note-type="arrow">Arrow <small>a curved arrow pointing at something</small></button>
+            <button data-note-type="circle">Circle <small>a ring round a spot, with words and a line</small></button>
+            <button data-note-type="label">Label <small>words next to a point, no line</small></button>
+            <button data-note-type="band">Highlight band <small>shade a range of years, bars or values</small></button>
+          </div>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="frame-outer" id="frameOuter"><div class="frame" id="chartHost"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-data" class="view" hidden>
+    <div class="grid-wrap">
+      <div class="grid-toolbar">
+        <button class="btn small" id="btnUpload">Upload file</button>
+        <input type="file" id="fileInput" accept=".csv,.tsv,.txt,.xlsx,.xls,.json" hidden>
+        <button class="btn small" id="btnPaste">Paste data</button>
+        <button class="btn small" id="btnSample">Load sample</button>
+        <button id="btnSaveDs" style="display:none"></button>
+        <span class="sep"></span>
+        <div class="menu">
+          <button class="btn small" id="btnRowsCols" aria-haspopup="true" aria-expanded="false" title="Insert, delete and sort rows and columns (or right-click the sheet)">Rows &amp; columns ▾</button>
+          <div class="menu-pop left" id="rowsMenu" hidden>
+            <button data-op="cut">Cut</button>
+            <button data-op="copy">Copy</button>
+            <button data-op="paste">Paste</button>
+            <button data-op="clear">Clear the cells</button>
+            <hr>
+            <button data-op="fillDown">Fill down</button>
+            <button data-op="fillRight">Fill right</button>
+            <hr>
+            <button data-op="rowAbove">Insert a row above</button>
+            <button data-op="rowBelow">Insert a row below</button>
+            <button data-op="colLeft">Insert a column to the left</button>
+            <button data-op="colRight">Insert a column to the right</button>
+            <button data-op="delRows">Delete the selected rows</button>
+            <button data-op="delCols">Delete the selected columns</button>
+            <hr>
+            <button data-op="sortAsc">Sort by this column, A to Z / small to large</button>
+            <button data-op="sortDesc">Sort by this column, Z to A / large to small</button>
+            <hr>
+            <button data-op="transpose">Swap rows and columns</button>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <span class="grid-info" id="gridInfo"></span>
+      </div>
+      <div class="link-banner" id="linkBanner" hidden></div>
+      <div class="cell-bar" id="cellBar"><span class="cell-ref" id="cellRef">A1</span><span class="cell-col" id="cellCol"></span><textarea id="cellText" rows="1" spellcheck="false" aria-label="What the picked cell holds"></textarea><span class="grid-stats" id="gridStats"></span></div>
+      <div class="grid-scroll" id="gridScroll" tabindex="0" aria-label="Data sheet">
+        <table class="grid" id="grid"></table>
+        <input class="cell-editor" id="cellEditor" hidden spellcheck="false" aria-label="Edit cell">
+        <div class="grid-fill" id="gridFill" hidden title="Drag to fill: copies, or carries on a series (1, 2, 3 or 2019, 2020). Double-click to fill down as far as the data beside it"></div>
+        <div class="grid-fillbox" id="gridFillBox" hidden></div>
+      </div>
+      <div class="sheet-tabs" id="sheetTabs" aria-label="Sheets"></div>
+    </div>
+    <aside class="panel bindings" id="bindingsPanel" aria-label="Columns to visualise"></aside>
+  </section>
+  <section id="view-playground" class="view pg-view" hidden></section>
+</main>
+
+<dialog id="dlgTemplates" class="dlg wide">
+  <div class="dlg-head"><h2>Choose a template</h2><button class="btn icon" data-close aria-label="Close">✕</button></div>
+  <div class="tpl-grid" id="tplGrid"></div>
+</dialog>
+
+<dialog id="dlgProjects" class="dlg">
+  <div class="dlg-head"><h2>Your charts</h2><button class="btn icon" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-actions">
+    <button class="btn primary" id="btnNew" title="A new chart with its own data">New project</button>
+    <button id="btnNewHere" style="display:none"></button>
+    <button class="btn" id="btnImport">Open chart file…</button>
+    <button id="btnSaveLib" style="display:none"></button>
+    <input type="file" id="projInput" accept=".json,.svg" hidden>
+  </div>
+  <ul class="proj-list" id="projList"></ul>
+  <ul id="libList" style="display:none"></ul>
+  <p class="hint">Your charts are saved in this browser only, never uploaded. Clearing the browser's data deletes them, so use Export → Project file to keep a copy or to move a chart to another computer.</p>
+</dialog>
+
+<dialog id="dlgPaste" class="dlg">
+  <div class="dlg-head"><h2>Paste data</h2><button class="btn icon" data-close aria-label="Close">✕</button></div>
+  <p class="hint">Paste a table from Excel, Google Sheets or a CSV file. The first row should hold the column names. This replaces the current sheet.</p>
+  <textarea id="pasteArea" rows="12" spellcheck="false" placeholder="Country	Value&#10;India	6.4&#10;China	4.6"></textarea>
+  <div class="dlg-actions end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="btnPasteGo">Replace data</button></div>
+</dialog>
+
+<dialog id="dlgEmbed" class="dlg">
+  <div class="dlg-head"><h2>Interactive HTML</h2><button class="btn icon" data-close aria-label="Close">✕</button></div>
+  <p class="hint">The HTML file is saved to your downloads. Put it next to your page (for example in <code>site/charts/</code>) and paste this where the chart should appear. The frame resizes itself to fit the chart.</p>
+  <textarea id="embedCode" rows="7" readonly spellcheck="false"></textarea>
+  <div class="dlg-actions end"><button class="btn" id="btnCopyEmbed">Copy code</button><button class="btn primary" data-close>Done</button></div>
+</dialog>
+
+
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="units.js?v=675c9af9"></script>
+<script src="charts.js?v=ada5a04a"></script>
+<script src="samples.js?v=849c84a6"></script>
+<script src="web.js?v=51169afe"></script>
+<script src="app.js?v=2bce3dab"></script>
+<script src="drawer.js?v=f4792487"></script>
+</body>
+</html>
