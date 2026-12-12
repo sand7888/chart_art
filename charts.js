@@ -1,4 +1,4 @@
-/* Chart Studio runtime.
+/* Chart Art runtime.
    Renders a project ({template, data, bindings, settings}) into a responsive, animated chart with a header,
    controls, legend, tooltips and footer. The editor uses it for the live preview, and exported embeds inline
    this whole file, so it depends on nothing but d3 (and d3-sankey for the sankey template). */
@@ -7072,7 +7072,7 @@ for (const [k, tpl] of Object.entries(TEMPLATES)) {
 // a template setting must never reuse a shared setting's key: the shared default would silently override it
 const sharedKeys = new Set(SHARED.flatMap(sec => sec.items.map(it => it.key)));
 for (const [k, tpl] of Object.entries(TEMPLATES)) for (const sec of tpl.settings) for (const it of sec.items)
-  if (sharedKeys.has(it.key)) console.error(`Chart Studio: the ${k} setting "${it.key}" clashes with a shared setting`);
+  if (sharedKeys.has(it.key)) console.error(`Chart Art: the ${k} setting "${it.key}" clashes with a shared setting`);
 
 // standard name of an Indian state or UT for any common spelling ("Orissa", "J & K", "TN"), or null
 function matchState(name) {

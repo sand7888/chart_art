@@ -1,4 +1,4 @@
-/* Chart Studio — the data drawer: the sheet shown under the Preview chart, so the numbers stay in view while you
+/* Chart Art — the data drawer: the sheet shown under the Preview chart, so the numbers stay in view while you
    work on the chart. It marks the columns the chart uses and lets you edit cells in place (they go through app.js,
    with undo, and the chart redraws straight away).
 

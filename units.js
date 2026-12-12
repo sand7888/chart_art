@@ -1,4 +1,4 @@
-/* Chart Studio: numbers with units, for every axis, key and popup. A column of seconds can read 10 s, 1 min, 1 h,
+/* Chart Art: numbers with units, for every axis, key and popup. A column of seconds can read 10 s, 1 min, 1 h,
    1 day on its axis (each tick in the unit that reads best) and "34 h 19 min" in a popup; ticks can fall on round
    units (1 min, 10 min, 1 h), every so many ("1 h"), or exactly where asked ("1 min, 1 h, 1 day"), with own words.
    Used by charts.js and playground-render.js, and copied into their HTML exports; it needs nothing else.

@@ -1,4 +1,4 @@
-/* Chart Studio, web edition: loaded after charts.js and samples.js and before app.js, only in the copy that
+/* Chart Art, web edition: loaded after charts.js and samples.js and before app.js, only in the copy that
    build.py makes for the web. It keeps the plain chart types (no maps, no pictures) and marks the page as the web
    edition. */
 (function () {

@@ -1,4 +1,4 @@
-/* Chart Studio editor: projects, the data sheet, column bindings, the settings panel, live preview and exports.
+/* Chart Art editor: projects, the data sheet, column bindings, the settings panel, live preview and exports.
    All drawing is done by charts.js (window.FL); this file only edits the project object and hands it over. */
 (function () {
 "use strict";
@@ -1992,7 +1992,7 @@ async function renderLibrary() {
   const list = $("#libList"); list.textContent = "";
   let items;
   try { items = await libReq("GET"); }
-  catch (e) { el("li", { className: "lib-empty", textContent: "The library needs the Chart Studio server (Open Chart Studio.bat)." }, list); return; }
+  catch (e) { el("li", { className: "lib-empty", textContent: "The library needs the Chart Art server (Open Chart Art.bat)." }, list); return; }
   if (!items.length) el("li", { className: "lib-empty", textContent: "Nothing yet. Open a chart and click “Save this chart to the library”." }, list);
   for (const m of items) {
     const li = el("li", { className: project.libraryId === m.id ? "current" : "" }, list);
@@ -2024,12 +2024,12 @@ async function saveToLibrary() {
     renderLibrary();
   } catch (e) { toast("Could not save to the library: " + e.message); }
 }
-// an SVG exported by Chart Studio carries its project, so it can be opened and edited again
+// an SVG exported by Chart Art carries its project, so it can be opened and edited again
 const SVG_META = "chart-studio-project";
 function projectFromSVG(text) {
   const doc = new DOMParser().parseFromString(text, "image/svg+xml");
   const m = doc.getElementById(SVG_META);
-  if (!m) throw new Error("this SVG wasn't exported by Chart Studio, so it has no chart inside to edit");
+  if (!m) throw new Error("this SVG wasn't exported by Chart Art, so it has no chart inside to edit");
   return JSON.parse(m.textContent);
 }
 // the first pie sample stored shares (Housing = 32 with a % suffix), so "Value" labels matched "Percent";
@@ -2111,7 +2111,7 @@ async function doExport(kind) {
   if (kind === "html") {
     let runtime;
     try { runtime = (await (await fetch("units.js", { cache: "no-store" })).text()) + "\n" + (await (await fetch("charts.js", { cache: "no-store" })).text()); }
-    catch (e) { toast("Open the studio through its launcher (Open Chart Studio.bat) so it can read charts.js for the export."); return; }
+    catch (e) { toast("Could not load what the export needs. Check your internet connection and try again."); return; }
     const needSankey = project.template === "sankey";
     // map exports carry their outlines inline (only maps do, so other embeds stay small)
     let geo = "";
@@ -2299,7 +2299,7 @@ $("#projInput").onchange = async e => {
   try {
     const text = await f.text();
     const p = /\.svg$/i.test(f.name) || /^\s*(<\?xml|<svg)/.test(text) ? projectFromSVG(text) : JSON.parse(text);
-    if (!p.template || !p.data) throw new Error("not a Chart Studio project");
+    if (!p.template || !p.data) throw new Error("not a Chart Art project");
     if (!FL.templates[p.template]) throw new Error(`its kind of chart (${p.template}) isn't available here`);
     openFromDialog({ ...p, id: uid(), updated: Date.now() }); toast("Chart opened, ready to edit.");
   }
@@ -2452,7 +2452,7 @@ window.Studio = { paneTabs, setPaneTab: (id, tab) => { paneTab[id] = tab; }, get
 
 // ------------------------------------------------------------------ start
 if (!window.d3) {
-  document.body.innerHTML = '<p style="padding:2em;font:16px system-ui">Chart Studio needs an internet connection the first time to load its charting library (d3).</p>';
+  document.body.innerHTML = '<p style="padding:2em;font:16px system-ui">Chart Art needs an internet connection the first time to load its charting library (d3).</p>';
   return;
 }
 const startP = db.current && db.projects[db.current] ? db.projects[db.current] : newProject("bar");
